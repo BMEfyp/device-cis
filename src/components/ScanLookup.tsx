@@ -2,16 +2,43 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { normalizeScanCode } from "@/lib/scan-code";
 
 export function ScanLookup({ initialCode = "" }: { initialCode?: string }) {
   const router = useRouter();
   const [code, setCode] = useState(initialCode);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
-  function onSubmit(event: FormEvent) {
+  async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    const value = code.trim();
+    const value = normalizeScanCode(code);
     if (!value) return;
-    router.push(`/scan?code=${encodeURIComponent(value)}`);
+    setPending(true);
+    setError(null);
+    try {
+      const response = await fetch(
+        `/api/devices/by-code/${encodeURIComponent(value)}`,
+      );
+      const data = (await response.json()) as {
+        device?: { id: number };
+        error?: string;
+      };
+      if (response.ok && data.device) {
+        router.push(`/devices/${data.device.id}`);
+        router.refresh();
+        return;
+      }
+      setError(
+        data.error === "Unknown scan code"
+          ? `No device found for “${value}”.`
+          : data.error ?? "Lookup failed",
+      );
+    } catch {
+      setError("Network error during lookup");
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -25,10 +52,15 @@ export function ScanLookup({ initialCode = "" }: { initialCode?: string }) {
           placeholder="e.g. CIS-QR-INF-1001 or INF-1001"
           autoComplete="off"
         />
-        <button type="submit" className="btn btn-primary">
-          Open device
+        <button type="submit" className="btn btn-primary" disabled={pending}>
+          {pending ? "Looking up…" : "Open device"}
         </button>
       </div>
+      {error ? (
+        <p className="form-error" role="alert" style={{ marginTop: "0.65rem" }}>
+          {error}
+        </p>
+      ) : null}
     </form>
   );
 }

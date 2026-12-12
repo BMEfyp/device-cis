@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ScanWorkspace } from "@/components/ScanWorkspace";
 import { listDevices, lookupDeviceByScanCode } from "@/lib/devices";
+import { normalizeScanCode } from "@/lib/scan-code";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ type Props = {
 
 export default async function ScanPage({ searchParams }: Props) {
   const { code: raw } = await searchParams;
-  const code = (raw ?? "").trim();
+  const code = normalizeScanCode(raw ?? "");
 
   if (code) {
     const device = await lookupDeviceByScanCode(code);
@@ -22,6 +23,7 @@ export default async function ScanPage({ searchParams }: Props) {
 
   const devices = await listDevices();
   const demoDevices = devices.slice(0, 3).map((d) => ({
+    id: d.id,
     device_id: d.device_id,
     name: d.name,
     qr_payload: d.qr_payload,

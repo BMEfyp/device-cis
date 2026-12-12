@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { lookupDeviceByScanCode } from "@/lib/devices";
+import { normalizeScanCode } from "@/lib/scan-code";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,7 +10,7 @@ type Params = { params: Promise<{ code: string }> };
 /** Lookup endpoint for HoloLens / scanners: resolve qr_payload or device_id → device. */
 export async function GET(_request: Request, { params }: Params) {
   const { code: raw } = await params;
-  const code = decodeURIComponent(raw).trim();
+  const code = normalizeScanCode(decodeURIComponent(raw));
   if (!code) {
     return NextResponse.json(
       { error: "Missing scan code", code: null, device: null },

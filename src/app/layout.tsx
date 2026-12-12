@@ -48,10 +48,13 @@ export default function RootLayout({
               <Link className="btn btn-ghost" href="/">
                 Devices
               </Link>
-              <Link className="btn btn-ghost" href="/scan">
-                Scan lookup
+              <Link className="btn btn-primary" href="/scan/camera">
+                Camera scan
               </Link>
-              <Link className="btn btn-primary" href="/devices/new">
+              <Link className="btn btn-ghost" href="/scan/labels">
+                Demo QR
+              </Link>
+              <Link className="btn btn-ghost" href="/devices/new">
                 Register device
               </Link>
             </nav>
