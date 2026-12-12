@@ -1,0 +1,38 @@
+%PDF-1.4
+1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj
+2 0 obj<< /Type /Pages /Kids [3 0 R] /Count 1 >>endobj
+3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources<< /Font<< /F1 5 0 R >> >> >>endobj
+4 0 obj<< /Length 596 >>stream
+BT
+/F1 14 Tf
+50 750 Td
+16 TL
+(IntelliVue MX450 — Sample Service Manual) Tj
+T* (DEVICE SERVICE MANUAL \(SAMPLE — DEMO ONLY\)) Tj
+T* () Tj
+T* (Not for clinical use. Equipment maintenance CIS example.) Tj
+T* () Tj
+T* (1. Safety — de-energize before opening covers.) Tj
+T* (2. Visual check — cables, connectors, housing.) Tj
+T* (3. Functional test — power-on self-test.) Tj
+T* (4. Clean exterior with approved wipe.) Tj
+T* (5. Record PM result: Pass / Fail / N/A.) Tj
+T* () Tj
+T* (Contact biomedical engineering for escalation.) Tj
+T* (Model focus: display, SpO2/ECG lead integrity \(no PHI\).) Tj
+ET
+endstream
+endobj
+5 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000056 00000 n 
+0000000111 00000 n 
+0000000233 00000 n 
+0000000888 00000 n 
+trailer<< /Size 6 /Root 1 0 R >>
+startxref
+956
+%%EOF
