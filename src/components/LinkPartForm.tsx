@@ -2,18 +2,24 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { canEditParts, type Role } from "@/lib/roles";
 
 type Part = { id: number; part_number: string; name: string };
 
 type Props = {
   workOrderId: number;
   parts: Part[];
+  role: Role;
 };
 
-export function LinkPartForm({ workOrderId, parts }: Props) {
+export function LinkPartForm({ workOrderId, parts, role }: Props) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  if (!canEditParts(role)) {
+    return null;
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

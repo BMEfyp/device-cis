@@ -141,20 +141,32 @@ export function DeviceForm({ mode, initial }: Props) {
             placeholder="ICU Bay 3"
           />
         </label>
-        <label>
-          Status
-          <select
-            name="status"
-            value={status}
-            onChange={(e) => setStatus(e.target.value as DeviceStatus)}
-          >
-            {DEVICE_STATUSES.map((value) => (
-              <option key={value} value={value}>
-                {value}
-              </option>
-            ))}
-          </select>
-        </label>
+        {mode === "create" ? (
+          <label>
+            Status
+            <select
+              name="status"
+              value={status}
+              onChange={(e) => setStatus(e.target.value as DeviceStatus)}
+            >
+              {DEVICE_STATUSES.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <label>
+            Status
+            <input
+              value={initial?.status ?? ""}
+              disabled
+              readOnly
+              title="Use Change status on the device page (return-to-service needs senior/admin)"
+            />
+          </label>
+        )}
       </div>
       <label className="notes-field">
         Manufacturer information
