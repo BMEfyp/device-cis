@@ -37,12 +37,9 @@ function hashesEqual(a: string, b: string): boolean {
   return timingSafeEqual(ba, bb);
 }
 
-/** Env override still supported for published ADMIN_PASSWORD (maps to bmefyp admin). */
+/** Optional override for the bmefyp admin account. Unset means database users only. */
 function envAdminPassword(): string {
-  const fromEnv = process.env.ADMIN_PASSWORD?.trim() ?? "";
-  if (fromEnv) return fromEnv;
-  if (!(process.env.CURSOR_APP_ID?.trim())) return "bmefyp1234";
-  return "";
+  return process.env.ADMIN_PASSWORD?.trim() ?? "";
 }
 
 export function credentialsConfigured(): boolean {
