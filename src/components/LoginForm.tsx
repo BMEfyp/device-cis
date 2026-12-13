@@ -3,10 +3,19 @@
 import { FormEvent, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
+/** Only same-app relative paths; reject protocol-relative and external targets. */
+function safeNextPath(raw: string | null): string {
+  if (!raw) return "/";
+  if (!raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) {
+    return "/";
+  }
+  return raw;
+}
+
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextPath = searchParams.get("next") || "/";
+  const nextPath = safeNextPath(searchParams.get("next"));
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -30,7 +39,7 @@ export function LoginForm() {
         setPending(false);
         return;
       }
-      router.replace(nextPath.startsWith("/") ? nextPath : "/");
+      router.replace(nextPath);
       router.refresh();
     } catch {
       setError("Network error");
@@ -66,12 +75,8 @@ export function LoginForm() {
         </button>
       </div>
       <p className="sample-note" style={{ marginTop: "1rem" }}>
-        Demo accounts — <span className="mono">bmefyp</span> /{" "}
-        <span className="mono">bmefyp1234</span> (admin),{" "}
-        <span className="mono">senior</span> /{" "}
-        <span className="mono">senior1234</span>,{" "}
-        <span className="mono">tech</span> /{" "}
-        <span className="mono">tech1234</span>.
+        Sign in with the account password configured for this deployment (App
+        Secret <span className="mono">ADMIN_PASSWORD</span>).
       </p>
     </form>
   );

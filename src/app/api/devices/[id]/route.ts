@@ -1,12 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireApiSession } from "@/lib/api-auth";
-import {
-  DEVICE_STATUSES,
-  getDeviceById,
-  updateDevice,
-  type DeviceInput,
-  type DeviceStatus,
-} from "@/lib/devices";
+import { getDeviceById, updateDevice, type DeviceInput } from "@/lib/devices";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -45,11 +39,12 @@ export async function PATCH(request: Request, { params }: Params) {
     return NextResponse.json({ error: "Invalid id" }, { status: 400 });
   }
   try {
-    const body = (await request.json()) as Partial<DeviceInput>;
-    const status = body.status as DeviceStatus;
-    if (!DEVICE_STATUSES.includes(status)) {
-      return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+    const existing = await getDeviceById(id);
+    if (!existing) {
+      return NextResponse.json({ error: "Device not found" }, { status: 404 });
     }
+    const body = (await request.json()) as Partial<DeviceInput>;
+    // Status changes (incl. return-to-service) go through POST .../status only.
     const device = await updateDevice(id, {
       device_id: String(body.device_id ?? ""),
       name: String(body.name ?? ""),
@@ -59,7 +54,7 @@ export async function PATCH(request: Request, { params }: Params) {
       serial_number: body.serial_number ?? null,
       supplier: body.supplier ?? null,
       location: String(body.location ?? ""),
-      status,
+      status: existing.status,
       qr_payload: String(body.qr_payload ?? ""),
       notes: String(body.notes ?? ""),
     });

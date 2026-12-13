@@ -38,9 +38,23 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Max file size 5MB" }, { status: 400 });
     }
 
-    const ext = path.extname(file.name || "").slice(0, 12) || ".bin";
-    const safeExt = /^\.[a-zA-Z0-9]+$/.test(ext) ? ext : ".bin";
-    const name = `${Date.now()}-${randomBytes(6).toString("hex")}${safeExt}`;
+    const ext = path.extname(file.name || "").toLowerCase().slice(0, 12);
+    const allowed = new Set([
+      ".pdf",
+      ".png",
+      ".jpg",
+      ".jpeg",
+      ".gif",
+      ".webp",
+      ".txt",
+    ]);
+    if (!allowed.has(ext)) {
+      return NextResponse.json(
+        { error: "Only PDF, images, or plain text uploads are allowed" },
+        { status: 400 },
+      );
+    }
+    const name = `${Date.now()}-${randomBytes(6).toString("hex")}${ext}`;
     const dir = path.join(process.cwd(), "public", "uploads");
     await mkdir(dir, { recursive: true });
     const buf = Buffer.from(await file.arrayBuffer());

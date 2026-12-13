@@ -321,7 +321,11 @@ export default async function DeviceDetailPage({ params }: Props) {
                         role={role}
                       />
                       <div className="subsection" style={{ marginTop: "0.5rem" }}>
-                        <LinkPartForm workOrderId={t.id} parts={parts} />
+                        <LinkPartForm
+                          workOrderId={t.id}
+                          parts={parts}
+                          role={role}
+                        />
                         <AttachmentUpload
                           entityType="work_order"
                           entityId={t.id}

@@ -37,22 +37,88 @@ function hashesEqual(a: string, b: string): boolean {
   return timingSafeEqual(ba, bb);
 }
 
-/** Env override still supported for published ADMIN_PASSWORD (maps to bmefyp admin). */
+function envPassword(name: string): string {
+  return process.env[name]?.trim() ?? "";
+}
+
+/** Admin sign-in uses the ADMIN_PASSWORD app secret only (no shipped defaults). */
 function envAdminPassword(): string {
-  const fromEnv = process.env.ADMIN_PASSWORD?.trim() ?? "";
-  if (fromEnv) return fromEnv;
-  if (!(process.env.CURSOR_APP_ID?.trim())) return "bmefyp1234";
-  return "";
+  return envPassword("ADMIN_PASSWORD");
+}
+
+async function upsertUser(input: {
+  username: string;
+  password: string;
+  role: Role;
+  display_name: string;
+}): Promise<void> {
+  await sql(
+    `INSERT INTO users (username, password_sha256, role, display_name)
+     VALUES ($1, $2, $3, $4)
+     ON CONFLICT (username) DO UPDATE SET
+       password_sha256 = EXCLUDED.password_sha256,
+       role = EXCLUDED.role,
+       display_name = EXCLUDED.display_name`,
+    [
+      input.username.toLowerCase(),
+      sha256(input.password),
+      input.role,
+      input.display_name,
+    ],
+  );
+}
+
+/** Materialize accounts from app secrets so Postgres never ships known passwords. */
+async function syncUsersFromEnv(): Promise<void> {
+  const adminPass = envAdminPassword();
+  if (adminPass) {
+    const adminUser = (
+      process.env.ADMIN_USERNAME?.trim() || "bmefyp"
+    ).toLowerCase();
+    await upsertUser({
+      username: adminUser,
+      password: adminPass,
+      role: "admin",
+      display_name: "CIS Admin",
+    });
+  }
+
+  const techPass = envPassword("TECH_PASSWORD");
+  if (techPass) {
+    await upsertUser({
+      username: "tech",
+      password: techPass,
+      role: "tech",
+      display_name: "Biomed Tech",
+    });
+  }
+
+  const seniorPass = envPassword("SENIOR_PASSWORD");
+  if (seniorPass) {
+    await upsertUser({
+      username: "senior",
+      password: seniorPass,
+      role: "senior",
+      display_name: "Senior Engineer",
+    });
+  }
 }
 
 export function credentialsConfigured(): boolean {
-  return true;
+  return Boolean(
+    envAdminPassword() ||
+      envPassword("TECH_PASSWORD") ||
+      envPassword("SENIOR_PASSWORD"),
+  );
 }
 
 export async function verifyCredentials(
   username: string,
   password: string,
 ): Promise<SessionUser | null> {
+  if (!credentialsConfigured()) return null;
+  await syncUsersFromEnv();
+
   const user = username.trim().toLowerCase();
   const rows = await sql<UserRow>(
     `SELECT username, password_sha256, role, display_name FROM users WHERE username = $1`,
@@ -67,17 +133,6 @@ export async function verifyCredentials(
         display_name: row.display_name,
       };
     }
-  }
-
-  // Fallback: legacy single admin via ADMIN_PASSWORD / local demo
-  const adminUser = (process.env.ADMIN_USERNAME?.trim() || "bmefyp").toLowerCase();
-  const adminPass = envAdminPassword();
-  if (adminPass && user === adminUser && hashesEqual(sha256(password), sha256(adminPass))) {
-    return {
-      username: adminUser,
-      role: "admin",
-      display_name: "CIS Admin",
-    };
   }
   return null;
 }
@@ -128,11 +183,8 @@ export async function getSession(): Promise<SessionUser | null> {
       display_name: user.display_name,
     };
   }
-  return {
-    username: row.username,
-    role: "admin",
-    display_name: row.username,
-  };
+  await destroySession(token);
+  return null;
 }
 
 export async function requireSession(): Promise<SessionUser> {
