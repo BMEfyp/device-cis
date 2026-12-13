@@ -66,10 +66,6 @@ export function LoginForm() {
           {pending ? "Signing in…" : "Sign in"}
         </button>
       </div>
-      <p className="sample-note" style={{ marginTop: "1rem" }}>
-        Demo user IDs: <span className="mono">bmefyp</span> (admin),{" "}
-        <span className="mono">senior</span>, <span className="mono">tech</span>.
-      </p>
     </form>
   );
 }
