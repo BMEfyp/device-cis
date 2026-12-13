@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireApiSession } from "@/lib/api-auth";
 import { WORK_TYPES, type WorkType } from "@/lib/device-types";
 import { getDeviceById } from "@/lib/devices";
 import {
@@ -12,6 +13,8 @@ export const dynamic = "force-dynamic";
 type Params = { params: Promise<{ id: string }> };
 
 export async function GET(_request: Request, { params }: Params) {
+  const denied = await requireApiSession();
+  if (denied) return denied;
   const id = Number((await params).id);
   if (!Number.isFinite(id)) {
     return NextResponse.json({ error: "Invalid id" }, { status: 400 });
@@ -25,6 +28,8 @@ export async function GET(_request: Request, { params }: Params) {
 }
 
 export async function POST(request: Request, { params }: Params) {
+  const denied = await requireApiSession();
+  if (denied) return denied;
   const id = Number((await params).id);
   if (!Number.isFinite(id)) {
     return NextResponse.json({ error: "Invalid id" }, { status: 400 });

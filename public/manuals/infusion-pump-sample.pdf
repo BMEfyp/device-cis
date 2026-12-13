@@ -1,38 +1,113 @@
 %PDF-1.4
 1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj
-2 0 obj<< /Type /Pages /Kids [3 0 R] /Count 1 >>endobj
-3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources<< /Font<< /F1 5 0 R >> >> >>endobj
-4 0 obj<< /Length 593 >>stream
-BT
-/F1 14 Tf
-50 750 Td
-16 TL
-(Alaris GH Infusion Pump — Sample Service Manual) Tj
-T* (DEVICE SERVICE MANUAL \(SAMPLE — DEMO ONLY\)) Tj
+2 0 obj<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R] /Count 3 >>endobj
+3 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj
+4 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources<< /Font<< /F1 3 0 R >> >> >>endobj
+5 0 obj<< /Length 1672 >>stream
+BT /F1 11 Tf 50 760 Td 14 TL
+(SERVICE MANUAL — DEMO EXTRACT) Tj
+T* (Agilia VP / Agilia VP MC Volumetric Infusion Pump) Tj
+T* (Document type: Biomedical engineering reference \(demo CIS\)) Tj
+T* (Language: English    Revision: Demo v1.0) Tj
 T* () Tj
-T* (Not for clinical use. Equipment maintenance CIS example.) Tj
+T* (1. Purpose and scope) Tj
+T* (This document supports biomedical technicians performing inspection, preventive) Tj
+T* (maintenance, and first-line troubleshooting on Agilia VP range volumetric infusion) Tj
+T* (pumps used for continuous and intermittent intravenous delivery. It is a demonstration) Tj
+T* (extract for Clinical Information System \(CIS\) training. It is not a substitute for the) Tj
+T* (manufacturer technical manual, clinical protocols, or hospital policy.) Tj
 T* () Tj
-T* (1. Safety — de-energize before opening covers.) Tj
-T* (2. Visual check — cables, connectors, housing.) Tj
-T* (3. Functional test — power-on self-test.) Tj
-T* (4. Clean exterior with approved wipe.) Tj
-T* (5. Record PM result: Pass / Fail / N/A.) Tj
+T* (2. Safety precautions) Tj
+T* (Disconnect mains power and remove the battery pack before opening the housing. Do not) Tj
+T* (service the pump while it is connected to a patient. Use only approved accessories and) Tj
+T* (administration sets. Observe electrostatic discharge \(ESD\) precautions when handling) Tj
+T* (printed circuit assemblies. After any repair affecting fluid delivery, complete) Tj
+T* (flow-rate verification before returning the device to clinical use.) Tj
 T* () Tj
-T* (Contact biomedical engineering for escalation.) Tj
-T* (Model focus: volumetric infusion safety checks.) Tj
+T* (3. Equipment identification) Tj
+T* (Product family: Agilia VP range \(including Agilia VP MC\)) Tj
+T* (Typical functions: volumetric infusion, occlusion detection, air-in-line sensing,) Tj
+T* (                  keep-vein-open \(KVO\), battery operation, alarm management) Tj
+T* (Asset labelling: confirm hospital asset tag, serial number, and software version) Tj
+T* (                  against the CIS device record before work begins.) Tj
 ET
 endstream
 endobj
-5 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj
+6 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 7 0 R /Resources<< /Font<< /F1 3 0 R >> >> >>endobj
+7 0 obj<< /Length 1579 >>stream
+BT /F1 11 Tf 50 760 Td 14 TL
+(4. Preventive maintenance overview) Tj
+T* (Perform PM according to hospital schedule \(commonly quarterly or per local policy\).) Tj
+T* (Record Pass / Fail / N/A for each checklist item in CIS.) Tj
+T* () Tj
+T* (4.1 Visual and mechanical inspection) Tj
+T* (- Housing, membrane keypad, and display free from cracks or fluid ingress) Tj
+T* (- Door latch engages firmly; platen/mechanism moves freely) Tj
+T* (- Power inlet, battery contacts, and pole clamp undamaged) Tj
+T* (- Labels \(asset, electrical, warnings\) legible and intact) Tj
+T* () Tj
+T* (4.2 Power-on and self-test) Tj
+T* (Connect to mains \(and battery as required\). Power on and confirm successful POST.) Tj
+T* (Verify date/time if used by the organisation. Confirm no persistent fault codes remain) Tj
+T* (after self-test.) Tj
+T* () Tj
+T* (4.3 Alarm and sensor checks) Tj
+T* (- Occlusion alarm: simulate downstream occlusion; confirm alarm and stop) Tj
+T* (- Air-in-line: verify detection with approved test method / fixture) Tj
+T* (- Door-open alarm: open door during a test infusion setup) Tj
+T* (- Low battery: confirm warning behaviour on battery supply if policy requires) Tj
+T* () Tj
+T* (4.4 Flow-rate performance) Tj
+T* (Using a calibrated balance, graduated cylinder, or approved flow analyser, verify) Tj
+T* (delivery accuracy at representative rates used by the ward \(for example low, mid, and) Tj
+T* (high rates\). Compare results with manufacturer tolerances stated in the official) Tj
+T* (technical manual. Do not release the pump if results are outside tolerance.) Tj
+ET
+endstream
+endobj
+8 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 9 0 R /Resources<< /Font<< /F1 3 0 R >> >> >>endobj
+9 0 obj<< /Length 1552 >>stream
+BT /F1 11 Tf 50 760 Td 14 TL
+(5. Corrective maintenance guidance \(first line\)) Tj
+T* (Clear and document intermittent alarms. Reseat administration set and check for kinks) Tj
+T* (before suspecting a pump fault. Replace worn door latches or damaged poles clamps with) Tj
+T* (approved parts only. For board-level failures, battery faults, or sensor calibration) Tj
+T* (drift beyond local capability, escalate to authorised service or the manufacturer.) Tj
+T* () Tj
+T* (6. Cleaning and decontamination) Tj
+T* (Wipe external surfaces with hospital-approved disinfectant wipes. Do not immerse the) Tj
+T* (pump or allow fluid into connectors. Allow surfaces to dry fully before power-up.) Tj
+T* (Follow infection-control procedures for pumps returning from isolation areas.) Tj
+T* () Tj
+T* (7. Return to service) Tj
+T* (1. Complete CIS PM form \(Pass / Fail / N/A for each item\).) Tj
+T* (2. Enter maintenance history \(PM or CM\) with work performed.) Tj
+T* (3. Update device status to In service only after successful checks.) Tj
+T* (4. Affix / update inspection label per hospital policy.) Tj
+T* () Tj
+T* (8. Related manufacturer documentation) Tj
+T* (Official technical manual reference for Agilia VP / Agilia VP MC \(English v1.4\) is) Tj
+T* (linked from the CIS device record. Always prefer the current manufacturer revision for) Tj
+T* (torque values, electrical diagrams, and calibration limits.) Tj
+T* () Tj
+T* (— End of demo extract —) Tj
+T* (Clinical Information System \(CIS\) — equipment maintenance support only. No patient data.) Tj
+ET
+endstream
+endobj
 xref
-0 6
+0 10
 0000000000 65535 f 
 0000000009 00000 n 
 0000000056 00000 n 
-0000000111 00000 n 
-0000000233 00000 n 
-0000000885 00000 n 
-trailer<< /Size 6 /Root 1 0 R >>
+0000000123 00000 n 
+0000000191 00000 n 
+0000000313 00000 n 
+0000002035 00000 n 
+0000002157 00000 n 
+0000003786 00000 n 
+0000003908 00000 n 
+trailer<< /Size 10 /Root 1 0 R >>
 startxref
-953
+5510
 %%EOF

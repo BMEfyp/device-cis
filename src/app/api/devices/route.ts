@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireApiSession } from "@/lib/api-auth";
 import {
   createDevice,
   DEVICE_STATUSES,
@@ -11,6 +12,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const denied = await requireApiSession();
+  if (denied) return denied;
   try {
     const devices = await listDevices();
     return NextResponse.json({ devices });
@@ -24,6 +27,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const denied = await requireApiSession();
+  if (denied) return denied;
   try {
     const body = (await request.json()) as Partial<DeviceInput>;
     const status = body.status as DeviceStatus;

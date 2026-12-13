@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Fraunces, IBM_Plex_Mono, Source_Sans_3 } from "next/font/google";
-import Link from "next/link";
 import "./globals.css";
 
 const display = Fraunces({
@@ -33,34 +32,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${display.variable} ${body.variable} ${mono.variable}`}>
-        <div className="app-shell">
-          <header className="site-header">
-            <div className="brand-block">
-              <Link href="/" className="brand">
-                Clinical Information System <span>CIS</span>
-              </Link>
-              <p className="brand-sub">
-                Biomedical equipment registry for maintenance ops. No patient
-                data — sample devices only.
-              </p>
-            </div>
-            <nav className="nav-links" aria-label="Primary">
-              <Link className="btn btn-ghost" href="/">
-                Devices
-              </Link>
-              <Link className="btn btn-primary" href="/scan/camera">
-                Camera scan
-              </Link>
-              <Link className="btn btn-ghost" href="/scan/labels">
-                Demo QR
-              </Link>
-              <Link className="btn btn-ghost" href="/devices/new">
-                Register device
-              </Link>
-            </nav>
-          </header>
-          {children}
-        </div>
+        {children}
       </body>
     </html>
   );

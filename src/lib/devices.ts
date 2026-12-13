@@ -13,7 +13,8 @@ export {
 } from "./device-types";
 
 const DEVICE_COLUMNS = `id, device_id, name, model, manufacturer, manufacturer_info,
-  serial_number, supplier, location, status, qr_payload, notes, created_at, updated_at`;
+  serial_number, supplier, location, status, qr_payload, notes,
+  last_pm_at, next_pm_due, pm_interval_days, created_at, updated_at`;
 
 function normalize(input: DeviceInput): DeviceInput {
   const device_id = input.device_id.trim();

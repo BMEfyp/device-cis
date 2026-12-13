@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireApiSession } from "@/lib/api-auth";
 import {
   DEVICE_STATUSES,
   getDeviceById,
@@ -13,6 +14,8 @@ export const dynamic = "force-dynamic";
 type Params = { params: Promise<{ id: string }> };
 
 export async function GET(_request: Request, { params }: Params) {
+  const denied = await requireApiSession();
+  if (denied) return denied;
   const { id: raw } = await params;
   const id = Number(raw);
   if (!Number.isFinite(id)) {
@@ -34,6 +37,8 @@ export async function GET(_request: Request, { params }: Params) {
 }
 
 export async function PATCH(request: Request, { params }: Params) {
+  const denied = await requireApiSession();
+  if (denied) return denied;
   const { id: raw } = await params;
   const id = Number(raw);
   if (!Number.isFinite(id)) {

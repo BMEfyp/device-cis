@@ -376,10 +376,100 @@ textarea {
   }
 }
 
+.login-shell,
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.login-panel {
+  width: min(420px, 100%);
+  animation: rise 0.55s ease both;
+}
+
 .detail-stack,
 .scan-workspace {
   display: grid;
   gap: 1rem;
+}
+
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.stat-chip {
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.75);
+  min-width: 8rem;
+}
+
+.stat-chip strong {
+  display: block;
+  font-size: 1.4rem;
+  font-family: var(--font-display);
+}
+
+.stat-chip.overdue {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: transparent;
+}
+
+.stat-chip.due-week {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-color: transparent;
+}
+
+.stat-chip.upcoming {
+  background: var(--ok-soft);
+  color: var(--ok);
+  border-color: transparent;
+}
+
+.pm-due-badge,
+.pass-badge,
+.prio-badge {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.pm-due-badge.overdue,
+.pass-badge.pass-expired,
+.prio-badge.prio-critical,
+.prio-badge.prio-high {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.pm-due-badge.due_this_week,
+.pass-badge.pass-pending,
+.prio-badge.prio-medium {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.pm-due-badge.upcoming,
+.pass-badge.pass-valid,
+.prio-badge.prio-low {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
 }
 
 .detail-stack h2,
@@ -434,6 +524,18 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 0.65rem;
+}
+
+.pm-item-label {
+  flex: 1 1 220px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.pm-item-num {
+  color: var(--ink-muted);
+  font-weight: 600;
+  margin-right: 0.15rem;
 }
 
 .pm-choices {

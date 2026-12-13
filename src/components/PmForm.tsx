@@ -1,20 +1,37 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  DEFAULT_PM_CHECKLIST,
-  type PmResult,
-} from "@/lib/device-types";
+import type { PmResult } from "@/lib/device-types";
+import { getPmChecklistForDevice } from "@/lib/pm-checklists";
 
-type Props = { deviceId: number };
+type Props = {
+  deviceId: number;
+  deviceCode: string;
+  deviceName: string;
+  deviceModel: string;
+};
 
-export function PmForm({ deviceId }: Props) {
+export function PmForm({
+  deviceId,
+  deviceCode,
+  deviceName,
+  deviceModel,
+}: Props) {
   const router = useRouter();
+  const checklist = useMemo(
+    () =>
+      getPmChecklistForDevice({
+        device_id: deviceCode,
+        name: deviceName,
+        model: deviceModel,
+      }),
+    [deviceCode, deviceName, deviceModel],
+  );
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [results, setResults] = useState<PmResult[]>(
-    DEFAULT_PM_CHECKLIST.map(() => "pass"),
+  const [results, setResults] = useState<PmResult[]>(() =>
+    checklist.items.map(() => "pass" as PmResult),
   );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -22,10 +39,10 @@ export function PmForm({ deviceId }: Props) {
     setPending(true);
     setError(null);
     const form = new FormData(event.currentTarget);
-    const items = DEFAULT_PM_CHECKLIST.map((label, index) => ({
+    const items = checklist.items.map((label, index) => ({
       item_label: label,
       result: results[index],
-      item_notes: String(form.get(`note_${index}`) ?? ""),
+      item_notes: "",
     }));
 
     try {
@@ -33,7 +50,7 @@ export function PmForm({ deviceId }: Props) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title: String(form.get("title") ?? "Preventive maintenance checklist"),
+          title: String(form.get("title") ?? checklist.title),
           inspector: String(form.get("inspector") ?? ""),
           notes: String(form.get("notes") ?? ""),
           items,
@@ -46,7 +63,7 @@ export function PmForm({ deviceId }: Props) {
         return;
       }
       (event.target as HTMLFormElement).reset();
-      setResults(DEFAULT_PM_CHECKLIST.map(() => "pass"));
+      setResults(checklist.items.map(() => "pass" as PmResult));
       setPending(false);
       router.refresh();
     } catch {
@@ -57,14 +74,15 @@ export function PmForm({ deviceId }: Props) {
 
   return (
     <form className="device-form pm-form" onSubmit={onSubmit}>
+      <p className="sample-note">
+        Checklist for <strong>{deviceName}</strong> (
+        <span className="mono">{deviceCode}</span>
+        ) — each test is Pass / Fail / N/A (no per-item typing).
+      </p>
       <div className="form-grid">
         <label>
           Checklist title
-          <input
-            name="title"
-            defaultValue="Preventive maintenance checklist"
-            required
-          />
+          <input name="title" defaultValue={checklist.title} required />
         </label>
         <label>
           Inspector
@@ -73,10 +91,12 @@ export function PmForm({ deviceId }: Props) {
       </div>
 
       <div className="pm-checklist">
-        {DEFAULT_PM_CHECKLIST.map((label, index) => (
+        {checklist.items.map((label, index) => (
           <div key={label} className="pm-row">
             <div className="pm-row-main">
-              <span>{label}</span>
+              <span className="pm-item-label">
+                <span className="pm-item-num">{index + 1}.</span> {label}
+              </span>
               <div className="pm-choices" role="group" aria-label={label}>
                 {(["pass", "fail", "na"] as PmResult[]).map((value) => (
                   <label key={value} className={`pm-choice pm-${value}`}>
@@ -92,23 +112,22 @@ export function PmForm({ deviceId }: Props) {
                         })
                       }
                     />
-                    {value === "pass" ? "Pass" : value === "fail" ? "Fail" : "N/A"}
+                    {value === "pass"
+                      ? "Pass"
+                      : value === "fail"
+                        ? "Fail"
+                        : "N/A"}
                   </label>
                 ))}
               </div>
             </div>
-            <input
-              name={`note_${index}`}
-              placeholder="Optional item note"
-              className="pm-item-note"
-            />
           </div>
         ))}
       </div>
 
       <label className="notes-field">
-        Overall notes
-        <textarea name="notes" rows={2} placeholder="Summary (no PHI)" />
+        Overall notes (optional)
+        <textarea name="notes" rows={2} placeholder="Summary only (no PHI)" />
       </label>
 
       {error ? <p className="form-error" role="alert">{error}</p> : null}

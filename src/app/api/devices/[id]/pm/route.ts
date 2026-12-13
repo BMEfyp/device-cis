@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
+import { requireApiSession } from "@/lib/api-auth";
+import { requireSession } from "@/lib/auth";
+import { writeAudit } from "@/lib/audit";
 import {
   PM_RESULTS,
   type PmResult,
 } from "@/lib/device-types";
 import { getDeviceById } from "@/lib/devices";
+import { bumpPmScheduleAfterInspection } from "@/lib/ops";
+import { canClosePm } from "@/lib/roles";
 import {
   createPmInspection,
   listPmInspectionsForDevice,
@@ -15,6 +20,8 @@ export const dynamic = "force-dynamic";
 type Params = { params: Promise<{ id: string }> };
 
 export async function GET(_request: Request, { params }: Params) {
+  const denied = await requireApiSession();
+  if (denied) return denied;
   const id = Number((await params).id);
   if (!Number.isFinite(id)) {
     return NextResponse.json({ error: "Invalid id" }, { status: 400 });
@@ -28,6 +35,8 @@ export async function GET(_request: Request, { params }: Params) {
 }
 
 export async function POST(request: Request, { params }: Params) {
+  const denied = await requireApiSession();
+  if (denied) return denied;
   const id = Number((await params).id);
   if (!Number.isFinite(id)) {
     return NextResponse.json({ error: "Invalid id" }, { status: 400 });
@@ -56,13 +65,27 @@ export async function POST(request: Request, { params }: Params) {
         );
       }
     }
+    const session = await requireSession();
+    const finalize = Boolean(
+      (body as { finalize?: boolean }).finalize && canClosePm(session.role),
+    );
     const inspection = await createPmInspection({
       device_id: id,
       title: body.title,
-      inspector: body.inspector,
+      inspector: body.inspector || session.display_name,
       notes: body.notes,
       items,
     });
+    await writeAudit({
+      actor: session.username,
+      action: "pm_submitted",
+      entity_type: "pm_inspection",
+      entity_id: inspection.id,
+      detail: `Device ${device.device_id}: ${inspection.title}`,
+    });
+    if (finalize || canClosePm(session.role)) {
+      await bumpPmScheduleAfterInspection(id, session.username);
+    }
     return NextResponse.json({ inspection }, { status: 201 });
   } catch (error) {
     const message =

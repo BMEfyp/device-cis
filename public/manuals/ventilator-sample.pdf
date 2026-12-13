@@ -1,38 +1,67 @@
 %PDF-1.4
 1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj
-2 0 obj<< /Type /Pages /Kids [3 0 R] /Count 1 >>endobj
-3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources<< /Font<< /F1 5 0 R >> >> >>endobj
-4 0 obj<< /Length 595 >>stream
-BT
-/F1 14 Tf
-50 750 Td
-16 TL
-(Servo-u Ventilator — Sample Service Manual) Tj
-T* (DEVICE SERVICE MANUAL \(SAMPLE — DEMO ONLY\)) Tj
+2 0 obj<< /Type /Pages /Kids [4 0 R 6 0 R] /Count 2 >>endobj
+3 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj
+4 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources<< /Font<< /F1 3 0 R >> >> >>endobj
+5 0 obj<< /Length 1557 >>stream
+BT /F1 11 Tf 50 760 Td 14 TL
+(SERVICE MANUAL — DEMO EXTRACT) Tj
+T* (Intensive Care Ventilator \(example: Servo-class turbine/piston ventilator\)) Tj
+T* (Document type: Biomedical engineering reference \(demo CIS\)) Tj
+T* (Language: English    Revision: Demo v1.0) Tj
 T* () Tj
-T* (Not for clinical use. Equipment maintenance CIS example.) Tj
+T* (1. Purpose and scope) Tj
+T* (This extract supports biomedical inspection and preventive maintenance of an ICU) Tj
+T* (ventilator in storage or between patient uses. Follow manufacturer procedures for) Tj
+T* (calibration and gas supply checks. CIS must not store patient or therapy records.) Tj
 T* () Tj
-T* (1. Safety — de-energize before opening covers.) Tj
-T* (2. Visual check — cables, connectors, housing.) Tj
-T* (3. Functional test — power-on self-test.) Tj
-T* (4. Clean exterior with approved wipe.) Tj
-T* (5. Record PM result: Pass / Fail / N/A.) Tj
+T* (2. Safety precautions) Tj
+T* (Ensure the ventilator is not connected to a patient. Isolate gas supplies when) Tj
+T* (required. Use only approved breathing circuits and filters. After any pneumatic) Tj
+T* (service, perform leak and alarm verification before clinical release.) Tj
 T* () Tj
-T* (Contact biomedical engineering for escalation.) Tj
-T* (Model focus: circuit leak test and alarm verification.) Tj
+T* (3. Preventive maintenance checks) Tj
+T* (- Housing, cart, and display undamaged; filters present) Tj
+T* (- Mains cable and equipotential connector inspected) Tj
+T* (- Power-on self-test / system check completed) Tj
+T* (- Breathing circuit leak test within acceptance limits) Tj
+T* (- Flow sensor check / calibration status reviewed) Tj
+T* (- Pressure / PEEP measurement plausibility check) Tj
+T* (- Oxygen blender / FiO2 accuracy check \(with analyser if available\)) Tj
+T* (- Apnoea and disconnect alarms verified) Tj
+T* (- High and low pressure alarms verified) Tj
+T* (- Battery / backup power path tested per policy) Tj
+T* (- Cleaning and filter inspection completed) Tj
 ET
 endstream
 endobj
-5 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj
+6 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 7 0 R /Resources<< /Font<< /F1 3 0 R >> >> >>endobj
+7 0 obj<< /Length 624 >>stream
+BT /F1 11 Tf 50 760 Td 14 TL
+(4. Corrective maintenance notes) Tj
+T* (False circuit-leak alarms may be caused by loose connectors, cracked humidification) Tj
+T* (chambers, or contaminated valves. Clean or replace parts using approved procedures.) Tj
+T* (Escalate turbine, blender, or control-board faults to authorised service.) Tj
+T* () Tj
+T* (5. Return to service) Tj
+T* (Submit the ventilator PM checklist in CIS, add maintenance history, and update status only after successful tests.) Tj
+T* () Tj
+T* (— End of demo extract —) Tj
+T* (Clinical Information System \(CIS\) — equipment maintenance support only.) Tj
+ET
+endstream
+endobj
 xref
-0 6
+0 8
 0000000000 65535 f 
 0000000009 00000 n 
 0000000056 00000 n 
-0000000111 00000 n 
-0000000233 00000 n 
-0000000887 00000 n 
-trailer<< /Size 6 /Root 1 0 R >>
+0000000117 00000 n 
+0000000185 00000 n 
+0000000307 00000 n 
+0000001914 00000 n 
+0000002036 00000 n 
+trailer<< /Size 8 /Root 1 0 R >>
 startxref
-955
+2709
 %%EOF

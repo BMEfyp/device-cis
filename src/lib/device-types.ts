@@ -25,6 +25,9 @@ export type Device = {
   status: DeviceStatus;
   qr_payload: string;
   notes: string;
+  last_pm_at?: string | Date | null;
+  next_pm_due?: string | null;
+  pm_interval_days?: number;
   created_at: string | Date;
   updated_at: string | Date;
 };
@@ -115,10 +118,27 @@ export function formatTimestamp(value: string | Date): string {
   }).format(date);
 }
 
+export function formatDateOnly(
+  value: string | Date | null | undefined,
+): string {
+  if (value == null || value === "") return "—";
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) return "—";
+    return value.toISOString().slice(0, 10);
+  }
+  const s = String(value);
+  return s.includes("T") ? s.slice(0, 10) : s;
+}
+
+/** @deprecated Use getPmChecklistForDevice() — kept for older imports. */
 export const DEFAULT_PM_CHECKLIST = [
-  "Housing / labels intact",
+  "Housing / labels / asset tag intact",
+  "Power cord / connectors intact",
   "Power-on self-test",
-  "Safety / alarm checks",
+  "Safety / ground continuity (as applicable)",
   "Functional performance check",
-  "Cleaning / consumables noted",
+  "Alarm verification",
+  "Accessories / consumable interfaces",
+  "Battery / power backup",
+  "Cleaning completed",
 ] as const;
