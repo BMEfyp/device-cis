@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { formatDateOnly } from "@/lib/device-types";
 import { listAllPasses } from "@/lib/ops";
+import { safeHref } from "@/lib/safe-href";
 
 export const dynamic = "force-dynamic";
 
@@ -48,8 +49,8 @@ export default async function PassesPage() {
                 <td className="mono">{formatDateOnly(p.issued_at)}</td>
                 <td className="mono">{formatDateOnly(p.expires_at)}</td>
                 <td>
-                  {p.certificate_path ? (
-                    <a href={p.certificate_path} target="_blank" rel="noreferrer">
+                  {safeHref(p.certificate_path) ? (
+                    <a href={safeHref(p.certificate_path) ?? undefined} target="_blank" rel="noreferrer">
                       Open
                     </a>
                   ) : (

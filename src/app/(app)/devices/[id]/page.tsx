@@ -16,6 +16,7 @@ import {
   pmResultLabel,
 } from "@/lib/device-types";
 import { getDeviceById } from "@/lib/devices";
+import { safeHref } from "@/lib/safe-href";
 import {
   classifyPmDue,
   listAttachments,
@@ -23,7 +24,7 @@ import {
   listSpareParts,
   listWorkOrders,
 } from "@/lib/ops";
-import { canManagePasses, roleLabel } from "@/lib/roles";
+import { canEditParts, canManagePasses, roleLabel } from "@/lib/roles";
 import {
   listMaintenanceForDevice,
   listManualsForDevice,
@@ -177,12 +178,14 @@ export default async function DeviceDetailPage({ params }: Props) {
         ) : (
           <ul className="manual-list">
             {manuals.map((manual) => {
-              const external = /^https?:\/\//i.test(manual.file_path);
+              const href = safeHref(manual.file_path);
+              const external = href ? /^https?:\/\//i.test(href) : false;
+              if (!href) return null;
               return (
                 <li key={manual.id}>
                   <a
                     className="btn btn-primary"
-                    href={manual.file_path}
+                    href={href}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -231,9 +234,9 @@ export default async function DeviceDetailPage({ params }: Props) {
                   <td className="mono">{formatDateOnly(p.issued_at)}</td>
                   <td className="mono">{formatDateOnly(p.expires_at)}</td>
                   <td>
-                    {p.certificate_path ? (
+                    {safeHref(p.certificate_path) ? (
                       <a
-                        href={p.certificate_path}
+                        href={safeHref(p.certificate_path) ?? undefined}
                         target="_blank"
                         rel="noreferrer"
                       >
@@ -294,17 +297,21 @@ export default async function DeviceDetailPage({ params }: Props) {
                       {files.length > 0 ? (
                         <div className="muted">
                           Attachments:{" "}
-                          {files.map((f) => (
+                          {files.map((f) => {
+                            const href = safeHref(f.file_path);
+                            if (!href) return null;
+                            return (
                             <a
                               key={f.id}
-                              href={f.file_path}
+                              href={href}
                               target="_blank"
                               rel="noreferrer"
                               style={{ marginRight: "0.5rem" }}
                             >
                               {f.caption || "file"}
                             </a>
-                          ))}
+                            );
+                          })}
                         </div>
                       ) : null}
                     </td>
@@ -321,7 +328,11 @@ export default async function DeviceDetailPage({ params }: Props) {
                         role={role}
                       />
                       <div className="subsection" style={{ marginTop: "0.5rem" }}>
-                        <LinkPartForm workOrderId={t.id} parts={parts} />
+                        <LinkPartForm
+                          workOrderId={t.id}
+                          parts={parts}
+                          canLink={canEditParts(role)}
+                        />
                         <AttachmentUpload
                           entityType="work_order"
                           entityId={t.id}
@@ -385,16 +396,20 @@ export default async function DeviceDetailPage({ params }: Props) {
           <p className="empty-state">No visit attachments yet.</p>
         ) : (
           <ul className="manual-list">
-            {visitFiles.map((f) => (
+            {visitFiles.map((f) => {
+              const href = safeHref(f.file_path);
+              if (!href) return null;
+              return (
               <li key={f.id}>
-                <a href={f.file_path} target="_blank" rel="noreferrer">
+                <a href={href} target="_blank" rel="noreferrer">
                   {f.caption || f.file_path}
                 </a>
                 <p className="muted">
                   {f.uploaded_by} · {formatTimestamp(f.created_at)}
                 </p>
               </li>
-            ))}
+              );
+            })}
           </ul>
         )}
         <AttachmentUpload entityType="visit" entityId={device.id} />

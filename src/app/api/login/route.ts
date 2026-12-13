@@ -14,7 +14,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Login is not configured. Set the ADMIN_PASSWORD app secret, then try again.",
+          "Login is not configured. Set ADMIN_PASSWORD, SENIOR_PASSWORD, and TECH_PASSWORD, then try again.",
       },
       { status: 503 },
     );

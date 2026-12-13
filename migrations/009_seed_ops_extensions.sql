@@ -1,9 +1,10 @@
 DELETE FROM users WHERE username IN ('bmefyp', 'tech', 'senior');
 
+-- Passwords are supplied at runtime via ADMIN_PASSWORD / SENIOR_PASSWORD / TECH_PASSWORD.
 INSERT INTO users (username, password_sha256, role, display_name) VALUES
-  ('bmefyp', '5844e70ce0e0d67b67a0704c2bd78280cb5b36a776cd740b3eaea2adf9de98cc', 'admin', 'CIS Admin'),
-  ('tech', 'bc62812f19e2944fa15d0b0ec9e5776dbdc99ec297e80fded67c69b41232ad30', 'tech', 'Biomed Tech'),
-  ('senior', 'a948270878c7fc3e020ff22e67bfa5d609e5e75221526c83a595a1c1241d5d04', 'senior', 'Senior Engineer');
+  ('bmefyp', 'env-only', 'admin', 'CIS Admin'),
+  ('tech', 'env-only', 'tech', 'Biomed Tech'),
+  ('senior', 'env-only', 'senior', 'Senior Engineer');
 
 UPDATE devices SET
   last_pm_at = '2026-09-15 09:30:00+08',

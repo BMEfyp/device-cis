@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { safeNext } from "@/lib/safe-href";
 
 export function LoginForm() {
   const router = useRouter();
@@ -30,7 +31,7 @@ export function LoginForm() {
         setPending(false);
         return;
       }
-      router.replace(nextPath.startsWith("/") ? nextPath : "/");
+      router.replace(safeNext(nextPath));
       router.refresh();
     } catch {
       setError("Network error");
@@ -65,14 +66,6 @@ export function LoginForm() {
           {pending ? "Signing in…" : "Sign in"}
         </button>
       </div>
-      <p className="sample-note" style={{ marginTop: "1rem" }}>
-        Demo accounts — <span className="mono">bmefyp</span> /{" "}
-        <span className="mono">bmefyp1234</span> (admin),{" "}
-        <span className="mono">senior</span> /{" "}
-        <span className="mono">senior1234</span>,{" "}
-        <span className="mono">tech</span> /{" "}
-        <span className="mono">tech1234</span>.
-      </p>
     </form>
   );
 }

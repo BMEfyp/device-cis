@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireApiSession } from "@/lib/api-auth";
+import { requireSession } from "@/lib/auth";
 import {
   createDevice,
   DEVICE_STATUSES,
@@ -7,6 +8,8 @@ import {
   type DeviceInput,
   type DeviceStatus,
 } from "@/lib/devices";
+import { updateDeviceStatusWithAudit } from "@/lib/ops";
+import { canApproveReturnToService } from "@/lib/roles";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,11 +32,18 @@ export async function GET() {
 export async function POST(request: Request) {
   const denied = await requireApiSession();
   if (denied) return denied;
+  const session = await requireSession();
   try {
     const body = (await request.json()) as Partial<DeviceInput>;
     const status = body.status as DeviceStatus;
     if (!DEVICE_STATUSES.includes(status)) {
       return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+    }
+    if (status === "in-service" && !canApproveReturnToService(session.role)) {
+      return NextResponse.json(
+        { error: "Only senior or admin can approve return-to-service" },
+        { status: 403 },
+      );
     }
     const device = await createDevice({
       device_id: String(body.device_id ?? ""),
@@ -47,6 +57,12 @@ export async function POST(request: Request) {
       status,
       qr_payload: String(body.qr_payload ?? ""),
       notes: String(body.notes ?? ""),
+    });
+    await updateDeviceStatusWithAudit({
+      deviceId: device.id,
+      status,
+      actor: session.username,
+      role: session.role,
     });
     return NextResponse.json({ device }, { status: 201 });
   } catch (error) {

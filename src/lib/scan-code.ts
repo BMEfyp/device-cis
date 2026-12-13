@@ -1,6 +1,6 @@
 /** Normalize a scanned / typed value before CIS lookup. */
 export function normalizeScanCode(raw: string): string {
-  let value = raw.trim().replace(/^\uFEFF/, "");
+  const value = raw.trim().replace(/^\uFEFF/, "");
   if (!value) return "";
 
   // If a full URL was encoded in the QR, pull out ?code= or last path segment.

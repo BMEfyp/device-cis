@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireApiSession } from "@/lib/api-auth";
+import { requireSession } from "@/lib/auth";
 import {
   DEVICE_STATUSES,
   getDeviceById,
@@ -7,6 +8,8 @@ import {
   type DeviceInput,
   type DeviceStatus,
 } from "@/lib/devices";
+import { updateDeviceStatusWithAudit } from "@/lib/ops";
+import { canApproveReturnToService } from "@/lib/roles";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,16 +42,31 @@ export async function GET(_request: Request, { params }: Params) {
 export async function PATCH(request: Request, { params }: Params) {
   const denied = await requireApiSession();
   if (denied) return denied;
+  const session = await requireSession();
   const { id: raw } = await params;
   const id = Number(raw);
   if (!Number.isFinite(id)) {
     return NextResponse.json({ error: "Invalid id" }, { status: 400 });
   }
   try {
+    const existing = await getDeviceById(id);
+    if (!existing) {
+      return NextResponse.json({ error: "Device not found" }, { status: 404 });
+    }
     const body = (await request.json()) as Partial<DeviceInput>;
     const status = body.status as DeviceStatus;
     if (!DEVICE_STATUSES.includes(status)) {
       return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+    }
+    if (
+      status === "in-service" &&
+      existing.status !== "in-service" &&
+      !canApproveReturnToService(session.role)
+    ) {
+      return NextResponse.json(
+        { error: "Only senior or admin can approve return-to-service" },
+        { status: 403 },
+      );
     }
     const device = await updateDevice(id, {
       device_id: String(body.device_id ?? ""),
@@ -65,6 +83,14 @@ export async function PATCH(request: Request, { params }: Params) {
     });
     if (!device) {
       return NextResponse.json({ error: "Device not found" }, { status: 404 });
+    }
+    if (existing.status !== status) {
+      await updateDeviceStatusWithAudit({
+        deviceId: id,
+        status,
+        actor: session.username,
+        role: session.role,
+      });
     }
     return NextResponse.json({ device });
   } catch (error) {

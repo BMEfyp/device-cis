@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireApiSession } from "@/lib/api-auth";
 import { requireSession } from "@/lib/auth";
 import { linkPartToWorkOrder } from "@/lib/ops";
+import { canEditParts } from "@/lib/roles";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,6 +13,12 @@ export async function POST(request: Request, { params }: Params) {
   const denied = await requireApiSession();
   if (denied) return denied;
   const session = await requireSession();
+  if (!canEditParts(session.role)) {
+    return NextResponse.json(
+      { error: "Only an admin can update parts inventory" },
+      { status: 403 },
+    );
+  }
   const id = Number((await params).id);
   try {
     const body = (await request.json()) as {

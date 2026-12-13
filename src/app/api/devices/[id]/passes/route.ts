@@ -4,6 +4,7 @@ import { requireSession } from "@/lib/auth";
 import { getDeviceById } from "@/lib/devices";
 import { createPass, listPassesForDevice } from "@/lib/ops";
 import { canManagePasses } from "@/lib/roles";
+import { safeHref } from "@/lib/safe-href";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,13 +49,20 @@ export async function POST(request: Request, { params }: Params) {
       certificate_path?: string;
       notes?: string;
     };
+    const certificate = body.certificate_path?.trim() ?? "";
+    if (certificate && !safeHref(certificate)) {
+      return NextResponse.json(
+        { error: "Certificate link must be a site path or http(s) URL" },
+        { status: 400 },
+      );
+    }
     const pass = await createPass({
       device_id: id,
       pass_type: body.pass_type as "calibration" | "inspection",
       status: (body.status as "valid" | "expired" | "pending") || "pending",
       issued_at: body.issued_at,
       expires_at: body.expires_at,
-      certificate_path: body.certificate_path,
+      certificate_path: certificate ? safeHref(certificate) : null,
       notes: body.notes,
       actor: session.username,
     });

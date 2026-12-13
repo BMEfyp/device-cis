@@ -1,10 +1,8 @@
-import { randomBytes } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { NextResponse } from "next/server";
 import { requireApiSession } from "@/lib/api-auth";
 import { requireSession } from "@/lib/auth";
 import { addAttachment } from "@/lib/ops";
+import { saveUpload, sniffUpload, uploadName } from "@/lib/upload-files";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,13 +36,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Max file size 5MB" }, { status: 400 });
     }
 
-    const ext = path.extname(file.name || "").slice(0, 12) || ".bin";
-    const safeExt = /^\.[a-zA-Z0-9]+$/.test(ext) ? ext : ".bin";
-    const name = `${Date.now()}-${randomBytes(6).toString("hex")}${safeExt}`;
-    const dir = path.join(process.cwd(), "public", "uploads");
-    await mkdir(dir, { recursive: true });
     const buf = Buffer.from(await file.arrayBuffer());
-    await writeFile(path.join(dir, name), buf);
+    const kind = sniffUpload(buf);
+    if (!kind) {
+      return NextResponse.json(
+        { error: "Only JPEG, PNG, GIF, WebP, or PDF files are allowed" },
+        { status: 400 },
+      );
+    }
+    const name = uploadName(kind.ext);
+    await saveUpload(name, buf);
     const filePath = `/uploads/${name}`;
 
     const attachment = await addAttachment({
