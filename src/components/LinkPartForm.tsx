@@ -8,9 +8,10 @@ type Part = { id: number; part_number: string; name: string };
 type Props = {
   workOrderId: number;
   parts: Part[];
+  canLink: boolean;
 };
 
-export function LinkPartForm({ workOrderId, parts }: Props) {
+export function LinkPartForm({ workOrderId, parts, canLink }: Props) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,6 +42,12 @@ export function LinkPartForm({ workOrderId, parts }: Props) {
       setError("Network error");
       setPending(false);
     }
+  }
+
+  if (!canLink) {
+    return (
+      <p className="muted">Only an admin can record parts used on a ticket.</p>
+    );
   }
 
   if (parts.length === 0) {

@@ -1,6 +1,12 @@
 import { DeviceForm } from "@/components/DeviceForm";
+import { getSession } from "@/lib/auth";
+import { canApproveReturnToService } from "@/lib/roles";
 
-export default function NewDevicePage() {
+export default async function NewDevicePage() {
+  const session = await getSession();
+  const allowReturnToService = session
+    ? canApproveReturnToService(session.role)
+    : false;
   return (
     <section className="panel">
       <div className="section-head">
@@ -11,7 +17,7 @@ export default function NewDevicePage() {
           </p>
         </div>
       </div>
-      <DeviceForm mode="create" />
+      <DeviceForm mode="create" allowReturnToService={allowReturnToService} />
     </section>
   );
 }

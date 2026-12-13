@@ -125,11 +125,16 @@ export async function getSession(): Promise<SessionUser | null> {
       display_name: user.display_name,
     };
   }
-  return {
-    username: row.username,
-    role: "admin",
-    display_name: row.username,
-  };
+  const adminUser = (process.env.ADMIN_USERNAME?.trim() || "bmefyp").toLowerCase();
+  if (row.username === adminUser && envAdminPassword()) {
+    return {
+      username: adminUser,
+      role: "admin",
+      display_name: "CIS Admin",
+    };
+  }
+  await destroySession(token);
+  return null;
 }
 
 export async function requireSession(): Promise<SessionUser> {

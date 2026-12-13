@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const PUBLIC_PREFIXES = ["/login", "/_next", "/favicon", "/demo-qr", "/manuals"];
+const PUBLIC_PREFIXES = ["/login", "/_next", "/favicon"];
 
 function isPublic(pathname: string): boolean {
   if (pathname === "/login") return true;

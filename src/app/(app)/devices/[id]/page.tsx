@@ -24,7 +24,7 @@ import {
   listSpareParts,
   listWorkOrders,
 } from "@/lib/ops";
-import { canManagePasses, roleLabel } from "@/lib/roles";
+import { canEditParts, canManagePasses, roleLabel } from "@/lib/roles";
 import {
   listMaintenanceForDevice,
   listManualsForDevice,
@@ -328,7 +328,11 @@ export default async function DeviceDetailPage({ params }: Props) {
                         role={role}
                       />
                       <div className="subsection" style={{ marginTop: "0.5rem" }}>
-                        <LinkPartForm workOrderId={t.id} parts={parts} />
+                        <LinkPartForm
+                          workOrderId={t.id}
+                          parts={parts}
+                          canLink={canEditParts(role)}
+                        />
                         <AttachmentUpload
                           entityType="work_order"
                           entityId={t.id}

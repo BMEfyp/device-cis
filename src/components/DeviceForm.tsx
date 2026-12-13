@@ -11,14 +11,21 @@ import {
 type Props = {
   mode: "create" | "edit";
   initial?: Device;
+  allowReturnToService: boolean;
 };
 
-export function DeviceForm({ mode, initial }: Props) {
+export function DeviceForm({ mode, initial, allowReturnToService }: Props) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState<DeviceStatus>(
-    initial?.status ?? "in-service",
+    initial?.status ?? (allowReturnToService ? "in-service" : "out-of-service"),
+  );
+  const statuses = DEVICE_STATUSES.filter(
+    (value) =>
+      value !== "in-service" ||
+      allowReturnToService ||
+      value === initial?.status,
   );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -148,7 +155,7 @@ export function DeviceForm({ mode, initial }: Props) {
             value={status}
             onChange={(e) => setStatus(e.target.value as DeviceStatus)}
           >
-            {DEVICE_STATUSES.map((value) => (
+            {statuses.map((value) => (
               <option key={value} value={value}>
                 {value}
               </option>
