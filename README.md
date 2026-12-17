@@ -18,6 +18,10 @@ Uses PGlite in `.pglite/` when `DATABASE_URL` is unset.
 
 Sample payloads: `CIS-QR-INF-1001`, `CIS-QR-MON-2042`, `CIS-QR-VENT-3017`.
 
+## Unity object separator
+
+Drop-in Unity scripts that detach an object into components (e.g. water bottle → cap + body). See [`unity/ObjectSeparator/README.md`](unity/ObjectSeparator/README.md).
+
 ## Out of scope (this slice)
 
-Manuals / PM / passes UI, HoloLens Unity, HL7 FHIR patient resources, remote assist.
+Manuals / PM / passes UI (beyond current ops UI), full HoloLens app shell, HL7 FHIR patient resources, remote assist.
