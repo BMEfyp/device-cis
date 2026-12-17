@@ -57,6 +57,16 @@ namespace ObjectSeparator.Editor
                     force: 2.5f);
 
                 EnsureCollider(child.gameObject);
+
+                if (child.GetComponent<PartInteractionBridge>() == null)
+                {
+                    Undo.AddComponent<PartInteractionBridge>(child.gameObject);
+                }
+            }
+
+            if (root.GetComponent<HololensPartInteractor>() == null)
+            {
+                Undo.AddComponent<HololensPartInteractor>(root);
             }
 
             separable.RefreshParts();
@@ -64,12 +74,41 @@ namespace ObjectSeparator.Editor
 
             Debug.Log(
                 $"[Object Separator] Prepared '{root.name}' with {separable.Parts.Count} part(s) " +
-                $"({created} new SeparablePart component(s)).",
+                $"({created} new SeparablePart component(s)). Hololens hold/place interactor added.",
                 root);
         }
 
         [MenuItem("GameObject/Object Separator/Make Separable Object", true)]
         private static bool ValidateMakeSeparableObject()
+        {
+            return Selection.activeGameObject != null;
+        }
+
+        [MenuItem("GameObject/Object Separator/Add HoloLens Hold-Place Interactor", false, 11)]
+        private static void AddHololensInteractor()
+        {
+            GameObject root = Selection.activeGameObject;
+            if (root == null)
+            {
+                return;
+            }
+
+            if (root.GetComponent<HololensPartInteractor>() == null)
+            {
+                Undo.AddComponent<HololensPartInteractor>(root);
+            }
+
+            foreach (SeparablePart part in root.GetComponentsInChildren<SeparablePart>(true))
+            {
+                if (part.GetComponent<PartInteractionBridge>() == null)
+                {
+                    Undo.AddComponent<PartInteractionBridge>(part.gameObject);
+                }
+            }
+        }
+
+        [MenuItem("GameObject/Object Separator/Add HoloLens Hold-Place Interactor", true)]
+        private static bool ValidateAddHololensInteractor()
         {
             return Selection.activeGameObject != null;
         }

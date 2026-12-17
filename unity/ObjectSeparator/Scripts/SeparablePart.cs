@@ -1,10 +1,12 @@
+using System;
 using UnityEngine;
 
 namespace ObjectSeparator
 {
     /// <summary>
     /// Marks a child mesh/collider as one detachable component of a parent object
-    /// (e.g. bottle cap, bottle body, hinge, battery cover).
+    /// (e.g. bottle cap, bottle body). Supports separate → hold → place workflows
+    /// for HoloLens 2 and desktop demos.
     /// </summary>
     [DisallowMultipleComponent]
     public class SeparablePart : MonoBehaviour
@@ -24,11 +26,14 @@ namespace ObjectSeparator
         [Tooltip("Optional torque impulse for a more natural detach.")]
         [SerializeField] private float separationTorque = 0.35f;
 
-        [Tooltip("If true, a Rigidbody is added/enabled so the part reacts to physics.")]
+        [Tooltip("If true, a Rigidbody is added/enabled so the part reacts to physics when free.")]
         [SerializeField] private bool usePhysicsOnSeparate = true;
 
         [Tooltip("Mass assigned to the Rigidbody when physics is enabled.")]
         [SerializeField] private float mass = 0.2f;
+
+        [Tooltip("Keep gravity off after placing so the part stays where the user put it (typical for HoloLens).")]
+        [SerializeField] private bool keepPlacedKinematic = true;
 
         private Transform originalParent;
         private Vector3 originalLocalPosition;
@@ -36,12 +41,25 @@ namespace ObjectSeparator
         private Vector3 originalLocalScale;
         private Rigidbody cachedBody;
         private bool isSeparated;
+        private bool isHeld;
+        private Transform holdAnchor;
+        private Vector3 holdLocalPosition;
+        private Quaternion holdLocalRotation;
 
         public string PartId => partId;
         public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? partId : displayName;
         public bool IsSeparated => isSeparated;
+        public bool IsHeld => isHeld;
+        public bool IsFree => isSeparated && !isHeld;
         public Vector3 SeparationDirection => separationDirection;
         public float SeparationForce => separationForce;
+        public Rigidbody Body => cachedBody;
+
+        public event Action<SeparablePart> Separated;
+        public event Action<SeparablePart> Held;
+        public event Action<SeparablePart> Released;
+        public event Action<SeparablePart> Placed;
+        public event Action<SeparablePart> Reassembled;
 
         private void Awake()
         {
@@ -49,9 +67,21 @@ namespace ObjectSeparator
             cachedBody = GetComponent<Rigidbody>();
         }
 
+        private void LateUpdate()
+        {
+            if (!isHeld || holdAnchor == null)
+            {
+                return;
+            }
+
+            // Follow the hand / controller / placement anchor smoothly every frame.
+            transform.SetPositionAndRotation(
+                holdAnchor.TransformPoint(holdLocalPosition),
+                holdAnchor.rotation * holdLocalRotation);
+        }
+
         /// <summary>
         /// Stores the assembled pose so <see cref="Reassemble"/> can restore it.
-        /// Call again after you rearrange parts in the editor or at runtime.
         /// </summary>
         public void CacheRestPose()
         {
@@ -81,9 +111,15 @@ namespace ObjectSeparator
 
         /// <summary>
         /// Detaches this part from its parent and optionally applies a physics impulse.
+        /// For HoloLens grab flows, pass <paramref name="applyImpulse"/> = false.
         /// </summary>
         public void Separate(bool applyImpulse = true)
         {
+            if (isHeld)
+            {
+                ReleaseHold(placeInWorld: false, enablePhysics: false);
+            }
+
             if (isSeparated)
             {
                 return;
@@ -95,32 +131,146 @@ namespace ObjectSeparator
 
             if (!usePhysicsOnSeparate)
             {
+                SetKinematic(true);
+                Separated?.Invoke(this);
                 return;
             }
 
             EnsureRigidbody();
-            cachedBody.isKinematic = false;
-            cachedBody.useGravity = true;
             cachedBody.mass = mass;
 
-            if (!applyImpulse)
+            if (applyImpulse)
+            {
+                SetKinematic(false);
+                cachedBody.useGravity = true;
+
+                Vector3 worldDir = transform.TransformDirection(separationDirection.normalized);
+                cachedBody.AddForce(worldDir * separationForce, ForceMode.Impulse);
+
+                if (separationTorque > 0f)
+                {
+                    Vector3 torqueAxis = Vector3.Cross(worldDir, Vector3.right);
+                    if (torqueAxis.sqrMagnitude < 0.0001f)
+                    {
+                        torqueAxis = Vector3.Cross(worldDir, Vector3.forward);
+                    }
+
+                    cachedBody.AddTorque(torqueAxis.normalized * separationTorque, ForceMode.Impulse);
+                }
+            }
+            else
+            {
+                // Soft detach for grab / place — stay kinematic until held or placed.
+                SetKinematic(true);
+            }
+
+            Separated?.Invoke(this);
+        }
+
+        /// <summary>
+        /// Separates (if needed) and attaches the part to a hand / controller / cursor anchor
+        /// so the user can hold and move a single component.
+        /// </summary>
+        public void Hold(Transform anchor, bool preserveWorldOffset = true)
+        {
+            if (anchor == null)
+            {
+                throw new ArgumentNullException(nameof(anchor));
+            }
+
+            if (!isSeparated)
+            {
+                Separate(applyImpulse: false);
+            }
+
+            holdAnchor = anchor;
+            isHeld = true;
+
+            SetKinematic(true);
+            transform.SetParent(null, true);
+
+            if (preserveWorldOffset)
+            {
+                holdLocalPosition = anchor.InverseTransformPoint(transform.position);
+                holdLocalRotation = Quaternion.Inverse(anchor.rotation) * transform.rotation;
+            }
+            else
+            {
+                holdLocalPosition = Vector3.zero;
+                holdLocalRotation = Quaternion.identity;
+                transform.SetPositionAndRotation(anchor.position, anchor.rotation);
+            }
+
+            Held?.Invoke(this);
+        }
+
+        /// <summary>
+        /// Stops following the hold anchor. Optionally leaves the part where it is in the world.
+        /// </summary>
+        public void ReleaseHold(bool placeInWorld = true, bool enablePhysics = false)
+        {
+            if (!isHeld)
             {
                 return;
             }
 
-            Vector3 worldDir = transform.TransformDirection(separationDirection.normalized);
-            cachedBody.AddForce(worldDir * separationForce, ForceMode.Impulse);
+            holdAnchor = null;
+            isHeld = false;
 
-            if (separationTorque > 0f)
+            if (placeInWorld)
             {
-                Vector3 torqueAxis = Vector3.Cross(worldDir, Vector3.right);
-                if (torqueAxis.sqrMagnitude < 0.0001f)
-                {
-                    torqueAxis = Vector3.Cross(worldDir, Vector3.forward);
-                }
-
-                cachedBody.AddTorque(torqueAxis.normalized * separationTorque, ForceMode.Impulse);
+                PlaceAt(transform.position, transform.rotation, enablePhysics);
+                return;
             }
+
+            Released?.Invoke(this);
+        }
+
+        /// <summary>
+        /// Places the part at an explicit world pose (gaze hit, hand release point, etc.).
+        /// </summary>
+        public void PlaceAt(Vector3 worldPosition, Quaternion worldRotation, bool enablePhysics = false)
+        {
+            if (isHeld)
+            {
+                holdAnchor = null;
+                isHeld = false;
+            }
+
+            if (!isSeparated)
+            {
+                Separate(applyImpulse: false);
+            }
+
+            transform.SetParent(null, true);
+            transform.SetPositionAndRotation(worldPosition, worldRotation);
+
+            if (enablePhysics && usePhysicsOnSeparate)
+            {
+                EnsureRigidbody();
+                SetKinematic(false);
+                cachedBody.useGravity = true;
+            }
+            else
+            {
+                SetKinematic(keepPlacedKinematic || !usePhysicsOnSeparate);
+                if (cachedBody != null)
+                {
+                    cachedBody.useGravity = !keepPlacedKinematic;
+                }
+            }
+
+            Placed?.Invoke(this);
+            Released?.Invoke(this);
+        }
+
+        /// <summary>
+        /// Convenience: separate (no impulse) then hold on the given anchor.
+        /// </summary>
+        public void SeparateAndHold(Transform anchor, bool preserveWorldOffset = true)
+        {
+            Separate(applyImpulse: false);
+            Hold(anchor, preserveWorldOffset);
         }
 
         /// <summary>
@@ -128,26 +278,33 @@ namespace ObjectSeparator
         /// </summary>
         public void Reassemble()
         {
+            if (isHeld)
+            {
+                ReleaseHold(placeInWorld: false, enablePhysics: false);
+            }
+
             if (!isSeparated && transform.parent == originalParent)
             {
                 return;
             }
 
-            if (cachedBody != null)
-            {
-                // velocity / angularVelocity remain the portable API across Unity 2021–6.
-#pragma warning disable CS0618
-                cachedBody.velocity = Vector3.zero;
-                cachedBody.angularVelocity = Vector3.zero;
-#pragma warning restore CS0618
-                cachedBody.isKinematic = true;
-            }
-
+            SetKinematic(true);
             transform.SetParent(originalParent, true);
             transform.localPosition = originalLocalPosition;
             transform.localRotation = originalLocalRotation;
             transform.localScale = originalLocalScale;
             isSeparated = false;
+            Reassembled?.Invoke(this);
+        }
+
+        private void SetKinematic(bool kinematic)
+        {
+            EnsureRigidbody();
+#pragma warning disable CS0618
+            cachedBody.velocity = Vector3.zero;
+            cachedBody.angularVelocity = Vector3.zero;
+#pragma warning restore CS0618
+            cachedBody.isKinematic = kinematic;
         }
 
         private void EnsureRigidbody()
@@ -160,6 +317,8 @@ namespace ObjectSeparator
             if (cachedBody == null)
             {
                 cachedBody = gameObject.AddComponent<Rigidbody>();
+                cachedBody.mass = mass;
+                cachedBody.isKinematic = true;
             }
         }
 

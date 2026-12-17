@@ -9,7 +9,10 @@ namespace ObjectSeparator.Examples
     public class WaterBottleDemoBuilder : MonoBehaviour
     {
         [SerializeField] private bool buildOnAwake = true;
-        [SerializeField] private bool addController = true;
+        [Tooltip("Legacy desktop separate-only controller. Leave off when using the HoloLens hold/place interactor.")]
+        [SerializeField] private bool addController = false;
+        [Tooltip("Adds HololensPartInteractor for separate → hold → place (works with mouse in Editor too).")]
+        [SerializeField] private bool addHololensInteractor = true;
         [SerializeField] private Material bodyMaterial;
         [SerializeField] private Material capMaterial;
         [SerializeField] private Color bodyColor = new Color(0.25f, 0.65f, 0.95f, 0.85f);
@@ -54,6 +57,7 @@ namespace ObjectSeparator.Examples
                 force: 1.2f,
                 torque: 0.15f,
                 partMass: 0.45f);
+            body.AddComponent<PartInteractionBridge>();
 
             GameObject cap = CreateCylinder(
                 "Cap",
@@ -70,6 +74,7 @@ namespace ObjectSeparator.Examples
                 force: 2.8f,
                 torque: 0.55f,
                 partMass: 0.08f);
+            cap.AddComponent<PartInteractionBridge>();
 
             // Optional neck ring for visual clarity (not a separable part).
             GameObject neck = CreateCylinder(
@@ -83,11 +88,19 @@ namespace ObjectSeparator.Examples
             separable.RefreshParts();
             builtObject = separable;
 
+            if (addHololensInteractor)
+            {
+                root.AddComponent<HololensPartInteractor>();
+            }
+
             if (addController)
             {
                 ObjectSeparatorController controller = root.AddComponent<ObjectSeparatorController>();
                 controller.SetTarget(separable);
+            }
 
+            if (addHololensInteractor || addController)
+            {
                 ObjectSeparatorHud hud = root.AddComponent<ObjectSeparatorHud>();
                 hud.SetTarget(separable);
             }

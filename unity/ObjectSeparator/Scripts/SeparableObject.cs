@@ -24,6 +24,8 @@ namespace ObjectSeparator
         public event Action<SeparableObject> Reassembled;
         public event Action<SeparableObject, SeparablePart> PartSeparated;
         public event Action<SeparableObject, SeparablePart> PartReassembled;
+        public event Action<SeparableObject, SeparablePart> PartHeld;
+        public event Action<SeparableObject, SeparablePart> PartPlaced;
 
         private void Awake()
         {
@@ -115,6 +117,44 @@ namespace ObjectSeparator
                 Separated?.Invoke(this);
             }
 
+            return true;
+        }
+
+        /// <summary>
+        /// Separates one part (no impulse) and starts holding it on <paramref name="anchor"/>.
+        /// Use this for HoloLens grab-one-component flows.
+        /// </summary>
+        public bool HoldPart(string partId, Transform anchor, bool preserveWorldOffset = true)
+        {
+            if (!TryGetPart(partId, out SeparablePart part) || anchor == null)
+            {
+                return false;
+            }
+
+            bool wasSeparated = part.IsSeparated;
+            part.SeparateAndHold(anchor, preserveWorldOffset);
+
+            if (!wasSeparated)
+            {
+                PartSeparated?.Invoke(this, part);
+            }
+
+            PartHeld?.Invoke(this, part);
+            return true;
+        }
+
+        /// <summary>
+        /// Places a previously separated/held part at a world pose.
+        /// </summary>
+        public bool PlacePart(string partId, Vector3 worldPosition, Quaternion worldRotation, bool enablePhysics = false)
+        {
+            if (!TryGetPart(partId, out SeparablePart part))
+            {
+                return false;
+            }
+
+            part.PlaceAt(worldPosition, worldRotation, enablePhysics);
+            PartPlaced?.Invoke(this, part);
             return true;
         }
 
