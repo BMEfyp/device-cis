@@ -20,7 +20,9 @@ Look at a surface       →  air-tap again to place it there
 
 1. Create an empty GameObject.
 2. Add `WaterBottleDemoBuilder`.
-3. Press **Play**.
+3. Press **Play** — the bottle starts **centered in the HoloLens 2 view** (about 1 m in front of your head).
+
+`ViewCenterPlacer` does this for any object: add it to your model root, or use the editor menu which adds it automatically.
 
 | Input | Action |
 | --- | --- |
@@ -110,6 +112,7 @@ cap.Reassemble();
 | `Scripts/SeparableObject.cs` | Parent API for all parts |
 | `Scripts/HololensPartInteractor.cs` | Gaze/ray hold → place loop (HoloLens + Editor) |
 | `Scripts/PartInteractionBridge.cs` | MRTK/UI event hooks |
+| `Scripts/ViewCenterPlacer.cs` | Places object in center of HoloLens view on start |
 | `Scripts/ObjectSeparatorController.cs` | Desktop click / keyboard helpers |
 | `Scripts/ObjectSeparatorHud.cs` | On-screen help |
 | `Examples/WaterBottleDemoBuilder.cs` | Primitive bottle demo |

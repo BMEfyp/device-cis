@@ -4,7 +4,8 @@ namespace ObjectSeparator.Examples
 {
     /// <summary>
     /// Spawns a primitive water bottle (cap + body) so you can try separation
-    /// without importing a custom mesh. Attach to an empty GameObject and press Play.
+    /// without importing a custom mesh. On play, the bottle is centered in the
+    /// HoloLens 2 / main-camera view.
     /// </summary>
     public class WaterBottleDemoBuilder : MonoBehaviour
     {
@@ -13,6 +14,9 @@ namespace ObjectSeparator.Examples
         [SerializeField] private bool addController = false;
         [Tooltip("Adds HololensPartInteractor for separate → hold → place (works with mouse in Editor too).")]
         [SerializeField] private bool addHololensInteractor = true;
+        [Tooltip("Place the bottle in the center of the HoloLens / camera view when play starts.")]
+        [SerializeField] private bool centerInHololensView = true;
+        [SerializeField] private float viewDistance = 1.0f;
         [SerializeField] private Material bodyMaterial;
         [SerializeField] private Material capMaterial;
         [SerializeField] private Color bodyColor = new Color(0.25f, 0.65f, 0.95f, 0.85f);
@@ -105,8 +109,20 @@ namespace ObjectSeparator.Examples
                 hud.SetTarget(separable);
             }
 
-            EnsureGround();
-            FrameCamera(root.transform);
+            EnsureLight();
+
+            if (centerInHololensView)
+            {
+                ViewCenterPlacer placer = root.AddComponent<ViewCenterPlacer>();
+                placer.Configure(viewDistance);
+            }
+            else
+            {
+                // Desktop fallback: keep bottle at origin and frame an Editor camera around it.
+                EnsureGround();
+                FrameCamera(root.transform);
+            }
+
             return separable;
         }
 
@@ -177,6 +193,19 @@ namespace ObjectSeparator.Examples
             ground.transform.localScale = new Vector3(2f, 1f, 2f);
         }
 
+        private static void EnsureLight()
+        {
+            if (FindExistingLight() != null)
+            {
+                return;
+            }
+
+            GameObject lightGo = new GameObject("Directional Light");
+            Light light = lightGo.AddComponent<Light>();
+            light.type = LightType.Directional;
+            lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+        }
+
         private static void FrameCamera(Transform focus)
         {
             Camera cam = Camera.main;
@@ -190,14 +219,6 @@ namespace ObjectSeparator.Examples
 
             cam.transform.position = focus.position + new Vector3(1.4f, 1.2f, -1.8f);
             cam.transform.LookAt(focus.position + Vector3.up * 0.7f);
-
-            if (FindExistingLight() == null)
-            {
-                GameObject lightGo = new GameObject("Directional Light");
-                Light light = lightGo.AddComponent<Light>();
-                light.type = LightType.Directional;
-                lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
-            }
         }
 
         private static Light FindExistingLight()

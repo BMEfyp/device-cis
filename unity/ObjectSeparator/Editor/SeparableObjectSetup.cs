@@ -69,12 +69,17 @@ namespace ObjectSeparator.Editor
                 Undo.AddComponent<HololensPartInteractor>(root);
             }
 
+            if (root.GetComponent<ViewCenterPlacer>() == null)
+            {
+                Undo.AddComponent<ViewCenterPlacer>(root);
+            }
+
             separable.RefreshParts();
             EditorUtility.SetDirty(separable);
 
             Debug.Log(
                 $"[Object Separator] Prepared '{root.name}' with {separable.Parts.Count} part(s) " +
-                $"({created} new SeparablePart component(s)). Hololens hold/place interactor added.",
+                $"({created} new SeparablePart component(s)). Hololens hold/place + view-center placer added.",
                 root);
         }
 
